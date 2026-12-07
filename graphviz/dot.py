@@ -167,7 +167,8 @@ class Dot(quoting.Quote, base.Base):
         Yields: Line ending with a newline (``'\n'``).
         """
         if self.comment:
-            yield self._comment(self.comment)
+            for line in self.comment.splitlines():
+                yield self._comment(line)
 
         if subgraph:
             if self.strict:
