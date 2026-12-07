@@ -102,6 +102,28 @@ def test_attr_invalid_kw(cls):
 
 @pytest.mark.parametrize(
     'cls, expected',
+    [(graphviz.Graph, '// spam\n// eggs -- ham\ngraph {\n}\n'),
+     (graphviz.Digraph, '// spam\n// eggs -> ham\ndigraph {\n}\n')],
+    ids=lambda p: getattr(p, '__name__', '...'))
+def test_comment_multiline(cls, expected):
+    edgeop = '->' if cls().directed else '--'
+    assert cls(comment=f'spam\neggs {edgeop} ham').source == expected
+
+
+@pytest.mark.parametrize(
+    'cls, expected',
+    [(graphviz.Graph, 'graph {\n\t// spam\n\t// eggs\n\t{\n\t}\n}\n'),
+     (graphviz.Digraph, 'digraph {\n\t// spam\n\t// eggs\n\t{\n\t}\n}\n')],
+    ids=lambda p: getattr(p, '__name__', '...'))
+def test_subgraph_comment_multiline(cls, expected):
+    dot = cls()
+    with dot.subgraph(comment='spam\neggs'):
+        pass
+    assert dot.source == expected
+
+
+@pytest.mark.parametrize(
+    'cls, expected',
     [(graphviz.Graph, 'graph {\n\tspam=eggs\n}\n'),
      (graphviz.Digraph, 'digraph {\n\tspam=eggs\n}\n')],
     ids=lambda p: getattr(p, '__name__', '...'))

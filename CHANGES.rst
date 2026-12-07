@@ -13,6 +13,10 @@ Tag Python 3.14 and Python 3.15 support.
 Fix broken ``format`` inference for dotted format suffixes ``.xdot1.2`` and
 ``.xdot1.4`` (aliases for ``.dot``).
 
+Emit every line of a multi-line ``comment`` as its own ``//`` comment line
+instead of inserting the newlines verbatim into the DOT source, where the text
+after the first line was no longer part of the comment.
+
 Improve type annotations, switch type checking from
 https://github.com/google/pytype to https://mypy-lang.org, and mark package
 as `py.typed` (PEP 561 compliant).
