@@ -13,6 +13,10 @@ Tag Python 3.14 and Python 3.15 support.
 Fix broken ``format`` inference for dotted format suffixes ``.xdot1.2`` and
 ``.xdot1.4`` (aliases for ``.dot``).
 
+Fix quadratic running time of quoting an identifier, label, or attribute value
+containing a long run of backslashes (as doubled by ``escape()``), where 64,000
+backslashes took 26 seconds instead of milliseconds.
+
 Improve type annotations, switch type checking from
 https://github.com/google/pytype to https://mypy-lang.org, and mark package
 as `py.typed` (PEP 561 compliant).
