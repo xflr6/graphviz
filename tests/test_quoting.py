@@ -37,7 +37,8 @@ def test_deprecated_escape(recwarn, char):
      ('\\"spam', r'"\"spam"'),
      ('\\\\"spam', r'"\\\"spam"'),
      ('\\\\\\"spam', r'"\\\"spam"'),
-     ('\\\\\\\\"spam', r'"\\\\\"spam"')])
+     ('\\\\\\\\"spam', r'"\\\\\"spam"'),
+     ('spam\\\\"eggs\\"ham', r'"spam\\\"eggs\"ham"')])
 def test_quote(identifier, expected):
     assert quoting.quote(identifier) == expected
 

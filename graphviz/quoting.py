@@ -27,6 +27,7 @@ COMPASS: Final[Set[str]] = {'n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw', 'c', '_'
 FINAL_ODD_BACKSLASHES: Final = re.compile(r'(?<!\\)(?:\\{2})*\\$')
 
 QUOTE_WITH_OPTIONAL_BACKSLASHES: Final = re.compile(r'''
+                                                    (?<!\\)  # start of backslash run
                                                     (?P<escaped_backslashes>(?:\\{2})*)
                                                     \\?  # treat \" same as "
                                                     (?P<literal_quote>")
