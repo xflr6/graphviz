@@ -59,7 +59,8 @@ def test_pipe_pipe_invalid_data_mocked(mocker, sentinel, mock_run, quiet):
                                      startupinfo=_common.StartupinfoMatcher())
     if not quiet:
         mock_out.decode.assert_not_called()
-        mock_err.decode.assert_called_once_with(sentinel.encoding)
+        mock_err.decode.assert_called_once_with(sentinel.encoding,
+                                                errors='backslashreplace')
         mock_sys_stderr.write.assert_called_once_with(mock_err.decode.return_value)
         mock_sys_stderr.flush.assert_called_once_with()
 
