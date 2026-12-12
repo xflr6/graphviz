@@ -98,8 +98,14 @@ def _run_input_lines(cmd, input_lines, *, kwargs):
 
     assert isinstance(popen.stdin, io.IOBase)
     stdin_write = popen.stdin.write
-    for line in input_lines:
-        stdin_write(line)
+    try:
+        for line in input_lines:
+            stdin_write(line)
+    except BaseException:
+        # Input generation or writing failed before communicate() could reap the child.
+        popen.kill()
+        popen.communicate()
+        raise
 
     (stdout, stderr) = popen.communicate()
     return subprocess.CompletedProcess(popen.args, popen.returncode,
