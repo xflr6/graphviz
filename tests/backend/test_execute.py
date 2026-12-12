@@ -84,3 +84,25 @@ def test_run_check_input_lines_mocked(mocker, sentinel, mock_popen,
     mock_err.decode.assert_called_once_with(sentinel.encoding)
     mock_sys_stderr.write.assert_called_once_with(mock_err.decode.return_value)
     mock_sys_stderr.flush.assert_called_once_with()
+
+
+@pytest.mark.parametrize('fail_on_write', [False, True])
+def test_run_check_input_lines_cleanup(mock_popen, fail_on_write):
+    proc = mock_popen.return_value
+    proc.stdin = io.BytesIO()
+    if fail_on_write:
+        proc.stdin.close()
+
+    error = ValueError('input interrupted')
+
+    def lines():
+        yield b'graph {\n'
+        raise error
+
+    with pytest.raises(ValueError) as exc:
+        execute.run_check(_common.INVALID_CMD, input_lines=lines(), capture_output=True)
+
+    if not fail_on_write:
+        assert exc.value is error
+    proc.kill.assert_called_once_with()
+    proc.communicate.assert_called_once_with()
