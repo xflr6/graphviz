@@ -107,14 +107,17 @@ def _run_input_lines(cmd, input_lines, *, kwargs):
 
 
 def _write_stderr(stderr) -> None:
-    if isinstance(stderr, bytes):
-        stderr_encoding = (getattr(sys.stderr, 'encoding', None)
-                           or sys.getdefaultencoding())
-        stderr = stderr.decode(stderr_encoding)
+    stream = sys.stderr
+    if stream is None:
+        return
 
-    sys.stderr.write(stderr)
-    sys.stderr.flush()
-    return None
+    if isinstance(stderr, bytes):
+        stderr_encoding = (getattr(stream, 'encoding', None)
+                           or sys.getdefaultencoding())
+        stderr = stderr.decode(stderr_encoding, errors='backslashreplace')
+
+    stream.write(stderr)
+    stream.flush()
 
 
 class ExecutableNotFound(RuntimeError):
