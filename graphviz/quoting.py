@@ -187,8 +187,6 @@ def quote_edge(identifier: str) -> str:
         return ':'.join([_quote_edge_part(parts[0]),
                          _quote_edge_part(parts[1]),
                          parts[2]])
-    if _is_quoted_string(identifier):
-        return identifier
     return quote(identifier)
 
 

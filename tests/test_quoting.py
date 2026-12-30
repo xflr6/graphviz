@@ -82,7 +82,13 @@ def test_nohtml(string, expected, expected_quoted):
      # Already-quoted parts keep their colons literal.
      ('"a:b"', '"a:b"'),
      ('"a:b":c', '"a:b":c'),
-     ('a:"b:c"', 'a:"b:c"')])
+     ('a:"b:c"', 'a:"b:c"'),
+     # An escaped quote does not end the quoted part.
+     (r'"a\"b:c"', r'"a\"b:c"'),
+     # An unterminated quote is not a quoted part, so it is quoted.
+     ('"a:b', r'"\"a:b"'),
+     # HTML-like identifiers are a single node name.
+     ('<a:b>', '<a:b>')])
 def test_quote_edge(identifier, expected):
     assert quoting.quote_edge(identifier) == expected
 
