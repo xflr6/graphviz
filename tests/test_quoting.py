@@ -63,3 +63,39 @@ def test_nohtml(string, expected, expected_quoted):
     quoted = quoting.quote(result)
     assert isinstance(quoted, str)
     assert quoted == expected_quoted
+
+
+@pytest.mark.parametrize(
+    'identifier, expected',
+    [('spam', 'spam'),
+     ('spam:eggs', 'spam:eggs'),
+     ('spam:eggs:s', 'spam:eggs:s'),
+     ('spam spam:eggs eggs', '"spam spam":"eggs eggs"'),
+     # Literal colons: these cannot be split into node[:port[:compass]],
+     # so the whole identifier is quoted as a single node name.
+     ('::', '"::"'),
+     ('a::b', '"a::b"'),
+     ("'B::C'", '''"'B::C'"'''),
+     ('a:b:c:d', '"a:b:c:d"'),
+     ('a:', '"a:"'),
+     (':b', '":b"'),
+     # Already-quoted parts keep their colons literal.
+     ('"a:b"', '"a:b"'),
+     ('"a:b":c', '"a:b":c'),
+     ('a:"b:c"', 'a:"b:c"'),
+     # An escaped quote does not end the quoted part.
+     (r'"a\"b:c"', r'"a\"b:c"'),
+     # An unterminated quote is not a quoted part, so it is quoted.
+     ('"a:b', r'"\"a:b"'),
+     # HTML-like identifiers are a single node name.
+     ('<a:b>', '<a:b>')])
+def test_quote_edge(identifier, expected):
+    assert quoting.quote_edge(identifier) == expected
+
+
+def test_edge_to_node_name_with_literal_colons():
+    dot = graphviz.Digraph()
+    dot.node('A')
+    dot.node('::')
+    dot.edge('A', '::')
+    assert 'A -> "::"' in dot.source
