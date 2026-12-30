@@ -20,6 +20,11 @@ as `py.typed` (PEP 561 compliant).
 Move development dependencies from ``extras`` to ``dependency-groups``
 (https://peps.python.org/pep-0735/).
 
+Quote edge node names containing literal colons (such as ``::`` or
+``B::C``) as a single DOT identifier instead of splitting them into
+invalid node/port/compass parts. Valid ``node:port:compass``
+identifiers are unchanged.
+
 
 Version 0.21
 ------------

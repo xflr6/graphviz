@@ -91,6 +91,52 @@ def quote(identifier: str,
     return identifier
 
 
+def _is_quoted_string(s: str) -> bool:
+    """Return True if ``s`` is a single DOT quoted string."""
+    if len(s) < 2 or s[0] != '"':
+        return False
+    i = 1
+    while i < len(s):
+        if s[i] == '\\':
+            i += 2
+            continue
+        if s[i] == '"':
+            return i == len(s) - 1
+        i += 1
+    return False
+
+
+def _split_unquoted_colons(identifier: str) -> list[str]:
+    """Split ``identifier`` on colons outside double-quoted strings."""
+    parts: list[str] = []
+    start = 0
+    in_quote = False
+    i = 0
+    while i < len(identifier):
+        c = identifier[i]
+        if in_quote:
+            if c == '\\':
+                i += 2
+                continue
+            if c == '"':
+                in_quote = False
+        elif c == '"':
+            in_quote = True
+        elif c == ':':
+            parts.append(identifier[start:i])
+            start = i + 1
+        i += 1
+    parts.append(identifier[start:])
+    return parts
+
+
+def _quote_edge_part(part: str) -> str:
+    """Quote an edge node/port part, preserving already-quoted parts."""
+    if _is_quoted_string(part):
+        return part
+    return quote(part)
+
+
 def quote_edge(identifier: str) -> str:
     """Return DOT edge statement node_id from string, quote if needed.
 
@@ -102,15 +148,48 @@ def quote_edge(identifier: str) -> str:
 
     >>> quote_edge('spam:eggs:s')
     'spam:eggs:s'
+
+    Identifiers that cannot be split into a valid
+    ``node[:port[:compass]]`` (an empty segment or more than two
+    unquoted colons) are treated as literal node names, so colons
+    in them are preserved by quoting the whole string:
+
+    >>> quote_edge('::')
+    '"::"'
+
+    >>> quote_edge('a::b')
+    '"a::b"'
+
+    >>> print(quote_edge("'B::C'"))
+    "'B::C'"
+
+    >>> quote_edge('"a:b"')
+    '"a:b"'
+
+    >>> quote_edge('"a:b":c')
+    '"a:b":c'
+
+    >>> quote_edge('a:"b:c"')
+    'a:"b:c"'
     """
-    (node, _, rest) = identifier.partition(':')
-    parts = [quote(node)]
-    if rest:
-        (port, _, compass) = rest.partition(':')
-        parts.append(quote(port))
-        if compass:
-            parts.append(compass)
-    return ':'.join(parts)
+    # HTML-like node names are a single identifier; colons inside
+    # them are literal.
+    if HTML_STRING.match(identifier):
+        return quote(identifier)
+    parts = _split_unquoted_colons(identifier)
+    if len(parts) == 1:
+        return _quote_edge_part(parts[0])
+    if len(parts) == 2 and all(parts):
+        return ':'.join(_quote_edge_part(part) for part in parts)
+    if len(parts) == 3 and all(parts):
+        # node:port:compass; the compass is passed through verbatim
+        # as before, node and port are quoted if needed.
+        return ':'.join([_quote_edge_part(parts[0]),
+                         _quote_edge_part(parts[1]),
+                         parts[2]])
+    if _is_quoted_string(identifier):
+        return identifier
+    return quote(identifier)
 
 
 @_tools.deprecate_positional_args(supported_number=1)
